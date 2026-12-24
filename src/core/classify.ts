@@ -21,7 +21,7 @@ const TERMS: Term[] = [
 /** Words that, right after a match, say the field is ABOUT the data rather than the data itself. */
 const METADATA_AFTER = new Set(["at", "on", "date", "time", "timestamp", "count", "status", "type", "verified", "confirmed", "enabled", "required", "id", "ids", "kind", "flag", "policy", "template", "length", "format", "rule", "label", "setting", "settings", "sent", "changed", "expires", "expiry", "expired", "attempts", "version", "algo", "algorithm", "provider", "channel", "country", "prefix", "mode", "level", "source", "updated", "created", "valid", "validated", "reset", "rotated"]);
 /** Words that, before a match, say it's a flag or a number about the data. */
-const METADATA_BEFORE = new Set(["is", "has", "can", "allow", "allows", "require", "requires", "max", "min", "num", "count", "total", "enable", "should", "needs"]);
+const METADATA_BEFORE = new Set(["is", "has", "can", "allow", "allows", "require", "requires", "max", "min", "num", "count", "total", "enable", "should", "needs", "must", "force", "forced", "change", "reset", "send", "no", "without"]);
 
 const HASHED = new Set(["hash", "hashed", "digest", "fingerprint", "hmac", "sha256", "bcrypt", "argon2", "scrypt"]);
 const ENCRYPTED = new Set(["enc", "encrypted", "cipher", "ciphertext", "crypt", "sealed"]);
@@ -100,7 +100,10 @@ export function inferField(entityName: string, field: Field): { categories: Cate
       if (!span.some((i) => consumed.has(i))) {
         const before = w[at - 1];
         const after = w[at + term.words.length];
-        const isMeta = (before !== undefined && METADATA_BEFORE.has(before)) || (after !== undefined && METADATA_AFTER.has(after));
+        // "…Id" at the end, after the match, points at another row (noPassportReasonCodeId), unless the term owns it (nationalId).
+        const endsAt = at + term.words.length;
+        const reference = endsAt < w.length && (w[w.length - 1] === "id" || w[w.length - 1] === "ids");
+        const isMeta = reference || (before !== undefined && METADATA_BEFORE.has(before)) || (after !== undefined && METADATA_AFTER.has(after));
         if (!isMeta) {
           cats.add(term.category);
           indicators.push(`name contains "${term.words.join(" ")}"`);
@@ -109,6 +112,10 @@ export function inferField(entityName: string, field: Field): { categories: Cate
       }
       at = indexOfSeq(w, term.words, at + 1);
     }
+  }
+  // A yes/no flag can't hold a password, card number or identifier, whatever it's called (mustResetPassword).
+  if (cats.size && /^(tinyint\(1\)|bool|boolean|bit\(1\))(\s|$)/.test(field.type)) {
+    return { categories: [], indicators: [`flag type ${field.type}: describes the data, doesn't hold it`], protection: null };
   }
   // A bare "name" is personal only in an entity that describes people.
   if ((w.length === 1 && w[0] === "name") && PERSON_ENTITY.test(entityName)) {

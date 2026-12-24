@@ -214,6 +214,20 @@ export const PCI_002: RuleDef = {
   },
 };
 
+/**
+ * The most likely audit trail by name: "AuditLog", "AuditTrail", "AuditEvents" beat a plain "Audit…" table, and
+ * lookup tables ("AuditActions", "AuditTypes") are never picked. Only a guess: the project should name it.
+ */
+export function guessAuditEntity<E extends { name: string }>(entities: E[]): E | undefined {
+  const score = (n: string) => {
+    if (!/audit/i.test(n) || /(action|type|code|categor|kind|status|setting|config|head|definition)s?$/i.test(n)) return 0;
+    return /(log|logs|trail|events?|entries|records?|history)$/i.test(n) ? 2 : 1;
+  };
+  let best: E | undefined;
+  for (const e of entities) if (score(e.name) > (best ? score(best.name) : 0)) best = e;
+  return best;
+}
+
 export const SEC_002: RuleDef = {
   id: "SEC-002",
   title: "An audit trail exists",
@@ -231,7 +245,7 @@ export const SEC_002: RuleDef = {
         ? { target: "project", status: "PASS", confidence: "high", message: `Audit entity ${e.name} exists.`, evidence: [declared(`auditEntity: ${name}`), entityEvidence(e, "entity exists")] }
         : { target: "project", status: "FAIL", confidence: "high", message: `auditEntity "${name}" is not in the schema.`, evidence: [declared(`auditEntity: ${name}`)] }];
     }
-    const guess = ctx.entities.find((e) => /audit/i.test(e.name));
+    const guess = guessAuditEntity(ctx.entities);
     if (guess) return [{ target: "project", status: "WARNING", confidence: "low", message: `${guess.name} looks like an audit trail. Name it with \`auditEntity:\` to confirm.`, evidence: [inferred(`entity name ${guess.name}`)] }];
     return [{ target: "project", status: "FAIL", confidence: "medium", message: "No audit trail entity was found or declared.", evidence: [inferred("no entity name contains 'audit' and no auditEntity declared")] }];
   },
@@ -239,7 +253,7 @@ export const SEC_002: RuleDef = {
 
 function auditEntity(ctx: RuleContext): MergedEntity | undefined {
   const name = ctx.decisions.auditEntity;
-  return name ? ctx.entities.find((x) => x.name.toLowerCase() === name.toLowerCase()) : ctx.entities.find((e) => /audit/i.test(e.name));
+  return name ? ctx.entities.find((x) => x.name.toLowerCase() === name.toLowerCase()) : guessAuditEntity(ctx.entities);
 }
 
 export const SEC_003: RuleDef = {

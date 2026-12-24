@@ -68,7 +68,7 @@ Governance MCP asks those questions at the moment a table or column is designed.
 | Configuration integrity | Attempts to weaken mandatory checks, and exception requests that were never approved. |
 | Your own rules | Declarative YAML rules ("restricted tables need a named steward"), with no code execution. |
 
-The full list, with references and remediation, is in [docs/rules.md](docs/rules.md).
+The full list, with references and remediation, is in [docs/checks.md](docs/checks.md).
 
 ## How it decides
 
@@ -432,7 +432,7 @@ The tests cover each of these, including live tests against MySQL 8.0 and 8.4 an
 npm ci
 npm run typecheck && npm run lint && npm test   # unit, security and MCP tests
 npm run test:integration                        # live MySQL 8.0/8.4 and MariaDB 10.11/11.4 (needs Docker)
-npm run docs:rules                              # regenerate docs/rules.md
+npm run docs:checks                             # regenerate docs/checks.md
 ```
 
 When Docker isn't available, the integration tests are reported as skipped ("NOT RUN"), never as passed.

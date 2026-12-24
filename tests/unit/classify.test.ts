@@ -30,6 +30,12 @@ test("false positives: fields ABOUT the data are not the data", () => {
   for (const n of ["emailVerifiedAt", "passwordChangedAt", "isEmailConfirmed", "phoneCountryCode", "tokenType", "addressId", "maxPasswordAttempts", "emailTemplate", "hasPassport", "passwordResetAt"]) {
     assert.deepEqual(cats("Users", n), [], n);
   }
+  for (const n of ["mustResetPassword", "forcePasswordReset", "changePasswordUrl"]) assert.deepEqual(cats("Users", n), [], n);
+  for (const n of ["password", "cardNumber", "ssnOnFile"]) assert.deepEqual(cats("Users", n, "tinyint(1)"), [], `${n} as a flag`);
+  assert.deepEqual(cats("Users", "password", "varchar(64)"), ["CREDENTIAL"], "a text password is still found");
+  assert.deepEqual(cats("Users", "newPassword", "varchar(64)"), ["CREDENTIAL"], "a new password value is still found");
+  for (const n of ["noPassportReasonCodeId", "passportCountryId", "ibanBankId", "cardTypeId"]) assert.deepEqual(cats("Parties", n, "bigint unsigned"), [], `${n} is a reference`);
+  assert.deepEqual(cats("Parties", "nationalId"), ["GOVERNMENT_ID"], "the term owns the final Id");
   assert.deepEqual(cats("Companies", "name"), [], "a company name is not personal");
   assert.deepEqual(cats("Companies", "companyName"), []);
   assert.deepEqual(cats("Regions", "japan"), [], "no substring matches");

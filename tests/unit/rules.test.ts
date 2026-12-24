@@ -162,6 +162,19 @@ CREATE TABLE Notes (id INT NOT NULL, orderId INT NOT NULL, PRIMARY KEY (id), CON
   });
 });
 
+describe("audit trail guess", () => {
+  test("prefers AuditLog over a lookup table like AuditActions", async () => {
+    const { guessAuditEntity } = await import("../../src/core/rules/security.js");
+    const names = (xs: string[]) => guessAuditEntity(xs.map((name) => ({ name })))?.name;
+    assert.equal(names(["AuditActions", "AuditLog", "AuditChainHead"]), "AuditLog");
+    assert.equal(names(["AuditActions", "AuditTypes"]), undefined);
+    assert.equal(names(["Audit"]), "Audit");
+    assert.equal(names(["Users"]), undefined);
+    const a = run({ sql: "CREATE TABLE AuditActions (code VARCHAR(10) NOT NULL, PRIMARY KEY (code)); CREATE TABLE AuditLog (id INT NOT NULL, PRIMARY KEY (id));", trust: ALL_IN_SCOPE });
+    assert.match(find(a, "SEC-002")[0]!.message, /^AuditLog looks like/);
+  });
+});
+
 describe("data quality and conflicts", () => {
   test("DQ-001..004", () => {
     const a = run({ sql: `CREATE TABLE Customers (id INT NOT NULL, PRIMARY KEY (id)) DEFAULT CHARSET=utf8mb4;

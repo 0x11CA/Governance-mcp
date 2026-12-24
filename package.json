@@ -27,7 +27,7 @@
     "test": "tsx --test \"tests/unit/**/*.test.ts\" \"tests/security/**/*.test.ts\" \"tests/mcp/**/*.test.ts\"",
     "test:integration": "tsx --test --test-concurrency=1 \"tests/integration/**/*.test.ts\"",
     "dev": "tsx src/cli/main.ts",
-    "docs:rules": "tsx scripts/rules-doc.ts"
+    "docs:checks": "tsx scripts/checks-doc.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
