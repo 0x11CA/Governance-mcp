@@ -14,16 +14,16 @@ References marked **[unconfirmed]** have not yet been checked against the offici
 | GOV-001 | medium |  | Every entity has a named owner |  | **[unconfirmed]** dama Data Governance; **[unconfirmed]** iso27001 A.5.9 |
 | GOV-002 | low |  | Every entity is documented | comments | **[unconfirmed]** dama Metadata Management |
 | GOV-003 | low |  | Fields holding personal or sensitive data are documented | comments | **[unconfirmed]** dama Metadata Management; owasp-asvs 14.1.1 |
-| GOV-004 | high |  | Personal data has a recorded purpose and legal basis |  | **[unconfirmed]** gdpr Art. 6; **[unconfirmed]** gdpr Art. 30; pdpl-er Art. 28-29; **[unconfirmed]** iso27001 A.5.34 |
-| GOV-005 | high |  | Personal data has a retention period that is enforced |  | **[unconfirmed]** gdpr Art. 5(1)(e); pdpl-er Art. 27; **[unconfirmed]** iso27001 A.8.10; owasp-asvs 14.2.7; **[unconfirmed]** pci-dss 3.2.1 |
+| GOV-004 | high |  | Personal data has a recorded purpose and legal basis |  | gdpr Art. 6; gdpr Art. 30; pdpl-er Art. 28-29; **[unconfirmed]** iso27001 A.5.34 |
+| GOV-005 | high |  | Personal data has a retention period that is enforced |  | gdpr Art. 5(1)(e); pdpl-er Art. 27; **[unconfirmed]** iso27001 A.8.10; owasp-asvs 14.2.7; **[unconfirmed]** pci-dss 3.2.1 |
 | GOV-006 | medium |  | Retention policies point at real date fields |  | owasp-asvs 14.2.7; **[unconfirmed]** iso27001 A.8.10 |
 | GOV-008 | medium |  | Classification of personal and sensitive fields is confirmed |  | owasp-asvs 14.1.1; **[unconfirmed]** iso27001 A.5.12 |
 | GOV-009 | medium |  | Declared entity classification is not lower than its contents |  | **[unconfirmed]** iso27001 A.5.12; owasp-asvs 14.1.1 |
 | GOV-010 | low |  | Free-form fields have a recorded classification |  | owasp-asvs 14.1.1; **[unconfirmed]** dama Metadata Management |
-| PRIV-001 | high |  | Restricted personal data is protected |  | owasp-asvs 14.1.2; owasp-asvs 14.2.4; **[unconfirmed]** gdpr Art. 32; **[unconfirmed]** gdpr Art. 9; pdpl-er Art. 26; **[unconfirmed]** pdpl topic:sensitive-data; **[unconfirmed]** iso27001 A.8.24; **[unconfirmed]** iso27001 A.5.34; **[unconfirmed]** dama Data Security |
-| PRIV-002 | medium |  | Logs and audit trails don't hold unnecessary personal data |  | owasp-asvs 16.2.5; **[unconfirmed]** iso27001 A.8.15; **[unconfirmed]** gdpr Art. 5(1)(c) |
+| PRIV-001 | high |  | Restricted personal data is protected |  | owasp-asvs 14.1.2; owasp-asvs 14.2.4; gdpr Art. 32; gdpr Art. 9; pdpl-er Art. 26; **[unconfirmed]** pdpl topic:sensitive-data; **[unconfirmed]** iso27001 A.8.24; **[unconfirmed]** iso27001 A.5.34; **[unconfirmed]** dama Data Security |
+| PRIV-002 | medium |  | Logs and audit trails don't hold unnecessary personal data |  | owasp-asvs 16.2.5; **[unconfirmed]** iso27001 A.8.15; gdpr Art. 5(1)(c) |
 | SEC-001 | critical | yes | Credentials are never stored readable |  | owasp-asvs 11.4.2; owasp-asvs 11.4.1; owasp-asvs 13.3.1; **[unconfirmed]** iso27001 A.5.17; **[unconfirmed]** pci-dss 8.3.2 |
-| SEC-002 | high |  | An audit trail exists |  | owasp-asvs 16.1.1; **[unconfirmed]** iso27001 A.8.15; **[unconfirmed]** gdpr Art. 5(2) |
+| SEC-002 | high |  | An audit trail exists |  | owasp-asvs 16.1.1; **[unconfirmed]** iso27001 A.8.15; gdpr Art. 5(2) |
 | SEC-003 | medium |  | The audit trail can't be changed or deleted | triggers | owasp-asvs 16.4.2; **[unconfirmed]** iso27001 A.8.15; **[unconfirmed]** pci-dss 10.3 |
 | SEC-004 | high |  | Tenant-owned entities carry the tenant field |  | owasp-asvs 8.4.1; owasp-asvs 8.2.2; **[unconfirmed]** iso27001 A.8.3 |
 | SEC-005 | medium |  | Links between tenant-owned entities include the tenant field | relations | owasp-asvs 8.4.1; **[unconfirmed]** dama Data Modeling and Design |
@@ -31,7 +31,7 @@ References marked **[unconfirmed]** have not yet been checked against the offici
 | SEC-007 | critical | yes | The assessment account is read-only (least privilege) | privileges | owasp-asvs 13.2.2; **[unconfirmed]** iso27001 A.8.3 |
 | PCI-001 | critical | yes | Sensitive authentication data is not stored |  | **[unconfirmed]** pci-dss 3.3.1 |
 | PCI-002 | critical | yes | Card numbers (PAN) are unreadable wherever stored |  | **[unconfirmed]** pci-dss 3.5.1 |
-| RET-001 | high |  | No rows are kept past their retention period | retentionCounts | **[unconfirmed]** gdpr Art. 5(1)(e); pdpl-er Art. 27; **[unconfirmed]** iso27001 A.8.10; owasp-asvs 14.2.7 |
+| RET-001 | high |  | No rows are kept past their retention period | retentionCounts | gdpr Art. 5(1)(e); pdpl-er Art. 27; **[unconfirmed]** iso27001 A.8.10; owasp-asvs 14.2.7 |
 | DQ-001 | medium |  | Every table has a primary key | primaryKeys | **[unconfirmed]** dama Data Modeling and Design; **[unconfirmed]** dama Data Quality |
 | DQ-002 | low |  | Reference fields are enforced by foreign keys | relations | **[unconfirmed]** dama Data Quality; **[unconfirmed]** dama Data Modeling and Design |
 | DQ-003 | high |  | Money is stored as exact decimals | fields | **[unconfirmed]** dama Data Quality |
@@ -258,7 +258,7 @@ Fix or approve the exception request.
 |---|---|---|---|---|
 | pdpl | Oman Personal Data Protection Law | Royal Decree 6/2022 | law | Law number confirmed on mtcit.gov.om (2026-12-24). Article references of the law itself not yet checked. |
 | pdpl-er | Executive Regulation of the Oman Personal Data Protection Law | Ministerial Decision 34/2024 (issued 28 January 2024, Official Gazette 1531) | regulation | Decision number, date and article topics read from the official MTCIT PDF (2026-12-24). Entities have one year from entry into force to comply (Article II of the decision). |
-| gdpr | General Data Protection Regulation | Regulation (EU) 2016/679 | law | Article references not yet checked: EUR-Lex refused automated access on 2026-12-24. |
+| gdpr | General Data Protection Regulation | Regulation (EU) 2016/679 | law | Article numbers and headings checked on 2026-12-24 against the Official Journal text (OJ L 119, 4.5.2016) from the EU Publications Office (CELLAR, CELEX 32016R0679). |
 | pci-dss | PCI Data Security Standard | 4.0.1 | industry-standard | Release confirmed: published 11 June 2024 as a limited revision with no added or deleted requirements (PCI SSC blog, read 2026-12-24). Requirement numbers not yet checked against the standard document. |
 | owasp-asvs | OWASP Application Security Verification Standard | 5.0.0 | framework | Release 5.0.0 (May 2025) and the requirement IDs used here read from the official v5.0.0 files (2026-12-24). |
 | iso27001 | ISO/IEC 27001 Annex A | 2022 | framework | Control titles checked against a secondary source only; the ISO text is not freely available. |

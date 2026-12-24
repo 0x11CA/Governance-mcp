@@ -54,7 +54,8 @@ export const STANDARDS: StandardEntry[] = [
     obligation: "law",
     jurisdiction: "EU",
     sourceUrl: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/",
-    verifiedNote: "Article references not yet checked: EUR-Lex refused automated access on 2026-12-24.",
+    verifiedNote:
+      "Article numbers and headings checked on 2026-12-24 against the Official Journal text (OJ L 119, 4.5.2016) from the EU Publications Office (CELLAR, CELEX 32016R0679).",
   },
   {
     id: "pci-dss",
@@ -102,6 +103,7 @@ const ER = {
   verifiedFrom: STANDARDS.find((s) => s.id === "pdpl-er")!.sourceUrl,
 };
 const unverified = { verified: false };
+const GDPR = { verified: true, verifiedOn: "2026-12-24", verifiedFrom: "http://publications.europa.eu/resource/celex/32016R0679" };
 
 function c(standard: string, ref: string, topic: string, v: Partial<ControlEntry>): ControlEntry {
   return { id: `${standard}:${ref}`, standard, ref, topic, verified: false, ...v };
@@ -142,17 +144,17 @@ export const CONTROLS: ControlEntry[] = [
   c("pdpl", "topic:security", "Protection of personal data (law-level obligation)", unverified),
   c("pdpl", "topic:sensitive-data", "Special rules for sensitive personal data", unverified),
 
-  // GDPR (unverified until checked on EUR-Lex)
-  c("gdpr", "Art. 5(1)(c)", "Data minimisation", unverified),
-  c("gdpr", "Art. 5(1)(e)", "Storage limitation", unverified),
-  c("gdpr", "Art. 5(2)", "Accountability", unverified),
-  c("gdpr", "Art. 6", "Lawfulness of processing", unverified),
-  c("gdpr", "Art. 9", "Special categories of personal data", unverified),
-  c("gdpr", "Art. 25", "Data protection by design and by default", unverified),
-  c("gdpr", "Art. 30", "Records of processing activities", unverified),
-  c("gdpr", "Art. 32", "Security of processing", unverified),
-  c("gdpr", "Art. 33", "Breach notification to the supervisory authority", { ...unverified, manual: true }),
-  c("gdpr", "Art. 35", "Data protection impact assessment", { ...unverified, manual: true }),
+  // GDPR (verified against the Official Journal text, OJ L 119, 4.5.2016)
+  c("gdpr", "Art. 5(1)(c)", "Data minimisation", GDPR),
+  c("gdpr", "Art. 5(1)(e)", "Storage limitation", GDPR),
+  c("gdpr", "Art. 5(2)", "Accountability", GDPR),
+  c("gdpr", "Art. 6", "Lawfulness of processing", GDPR),
+  c("gdpr", "Art. 9", "Special categories of personal data", GDPR),
+  c("gdpr", "Art. 25", "Data protection by design and by default", GDPR),
+  c("gdpr", "Art. 30", "Records of processing activities", GDPR),
+  c("gdpr", "Art. 32", "Security of processing", GDPR),
+  c("gdpr", "Art. 33", "Breach notification to the supervisory authority (within 72 hours where feasible)", { ...GDPR, manual: true }),
+  c("gdpr", "Art. 35", "Data protection impact assessment", { ...GDPR, manual: true }),
 
   // PCI DSS 4.0.1 (requirement numbers unverified)
   c("pci-dss", "3.2.1", "Account data storage kept to a minimum with retention and disposal", unverified),

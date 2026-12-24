@@ -411,7 +411,9 @@ The tests cover each of these, including live tests against MySQL 8.0 and 8.4 an
 | DAMA-DMBOK | 2nd edition | Framework |
 
 - **Not yet checked:** references not yet confirmed against the official text carry an **[unconfirmed]** flag in front
-  of each reference, in every report (SARIF tags end in `:unconfirmed`). This currently applies to GDPR articles, PCI DSS requirement numbers and ISO control titles.
+  of each reference, in every report (SARIF tags end in `:unconfirmed`). This currently applies to PCI DSS requirement numbers, ISO control titles, DAMA knowledge areas and
+  the two Oman PDPL topics cited at law level. OWASP ASVS, GDPR and the PDPL Executive Regulation references are
+  confirmed against their official texts.
 - **No standard text is copied:** only identifiers and short paraphrases are stored.
 - **Scope:** each standard gets an applicability decision with a reason. A law or regulation can only be ruled out by
   a trusted approval.
