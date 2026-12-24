@@ -11,7 +11,7 @@ import { toJson, toSarif } from "../core/report/formats.js";
 import { toDpia, toRegister } from "../core/report/register.js";
 import { filterAssessment } from "../core/filter.js";
 import { REFS_NOTE } from "../core/report/refs.js";
-import { redact } from "../core/report/redact.js";
+import { redact, redactOutput } from "../core/report/redact.js";
 import { cleanText } from "../core/report/sanitize.js";
 import { resolveProject } from "../config/paths.js";
 
@@ -25,7 +25,7 @@ const severity = z.enum(["critical", "high", "medium", "low", "info"]);
 type Text = { content: { type: "text"; text: string }[]; isError?: boolean };
 
 function text(t: string): Text {
-  let s = redact(t);
+  let s = redactOutput(t);
   if (s.length > MAX_OUTPUT) s = `${s.slice(0, MAX_OUTPUT)}\n\n[Output truncated at ${MAX_OUTPUT} characters. Use format "json" with the CLI for everything.]`;
   return { content: [{ type: "text", text: s }] };
 }

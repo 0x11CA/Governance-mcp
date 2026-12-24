@@ -47,7 +47,7 @@ function protectionDraft(ctx: RuleContext, e: MergedEntity, fc: FieldClass, chec
       severity: check.failSeverity,
       confidence: "low",
       untrustedClaim: check.mandatory,
-      message: `${check.what}: the project config says this field is not ${removedByProject.join("/")}, but the name suggests it is. Mandatory checks accept that only from the trusted policy (fieldApprovals).`,
+      message: `${check.what}: the project config says this field is not ${removedByProject.join("/")}, but the name suggests it is. Mandatory checks accept that only from the trusted policy (approvals.fields).`,
       evidence: [where, inferred(fc.indicators.join("; ")), declared("project config removed the category (untrusted)")],
     };
   }
@@ -63,7 +63,7 @@ function protectionDraft(ctx: RuleContext, e: MergedEntity, fc: FieldClass, chec
         severity: check.failSeverity,
         confidence: "low",
         untrustedClaim: true,
-        message: `${check.what}: the project config declares "${p.value}", but nothing in the schema supports it. For a mandatory check, confirm it in the trusted policy (fieldApprovals) with evidence.`,
+        message: `${check.what}: the project config declares "${p.value}", but nothing in the schema supports it. For a mandatory check, confirm it in the trusted policy (approvals.fields) with evidence.`,
         evidence: [where, declared(`protection: ${p.value} (project config, untrusted)`)],
       };
     }
@@ -167,7 +167,7 @@ export const SEC_001: RuleDef = {
       "Passwords: Argon2id, scrypt or bcrypt with current parameters; never encryption.",
       "Session, reset and API tokens: store only a SHA-256 (or keyed) hash of a long random token.",
       "Secrets that must be read back (e.g. MFA seeds): encrypt with keys held outside the database.",
-      "Confirm the protection in the trusted policy (fieldApprovals) with evidence.",
+      "Confirm the protection in the trusted policy (approvals.fields) with evidence.",
     ],
     example: "passwordHash VARCHAR(255) NOT NULL COMMENT 'Argon2id encoded hash'",
   },
@@ -205,7 +205,7 @@ export const PCI_002: RuleDef = {
   controls: ["pci-dss:3.5.1"],
   remediation: {
     summary: "Store only a token, a truncated form, a keyed hash, or the PAN encrypted with strong cryptography.",
-    steps: ["Prefer tokenisation through your payment provider.", "Confirm the protection in the trusted policy (fieldApprovals) with evidence."],
+    steps: ["Prefer tokenisation through your payment provider.", "Confirm the protection in the trusted policy (approvals.fields) with evidence."],
   },
   evaluate(ctx) {
     return forEachMandatoryField(ctx, ["CARD_DATA"], (e, fc, removed) =>

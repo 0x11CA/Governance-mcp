@@ -126,7 +126,7 @@ Hash passwords with a password hashing function; hash tokens; encrypt secrets th
 1. Passwords: Argon2id, scrypt or bcrypt with current parameters; never encryption.
 1. Session, reset and API tokens: store only a SHA-256 (or keyed) hash of a long random token.
 1. Secrets that must be read back (e.g. MFA seeds): encrypt with keys held outside the database.
-1. Confirm the protection in the trusted policy (fieldApprovals) with evidence.
+1. Confirm the protection in the trusted policy (approvals.fields) with evidence.
 
 ### SEC-002: An audit trail exists
 
@@ -182,7 +182,7 @@ Don't store card verification codes, PINs or track data after authorisation; rem
 Store only a token, a truncated form, a keyed hash, or the PAN encrypted with strong cryptography.
 
 1. Prefer tokenisation through your payment provider.
-1. Confirm the protection in the trusted policy (fieldApprovals) with evidence.
+1. Confirm the protection in the trusted policy (approvals.fields) with evidence.
 
 ### RET-001: No rows are kept past their retention period
 

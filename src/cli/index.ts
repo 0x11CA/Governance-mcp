@@ -12,7 +12,7 @@ import { toMarkdown, toSummaryMarkdown } from "../core/report/markdown.js";
 import { filterAssessment } from "../core/filter.js";
 import { toJson, toSarif } from "../core/report/formats.js";
 import { toDpia, toRegister } from "../core/report/register.js";
-import { redact } from "../core/report/redact.js";
+import { redact, redactOutput } from "../core/report/redact.js";
 import { cleanText } from "../core/report/sanitize.js";
 import { SEVERITIES, type Severity } from "../core/types.js";
 import { loadProjectConfig } from "../config/project.js";
@@ -62,7 +62,7 @@ Serve options
 `;
 
 function out(text: string) {
-  process.stdout.write(redact(text.endsWith("\n") ? text : `${text}\n`));
+  process.stdout.write(redactOutput(text.endsWith("\n") ? text : `${text}\n`));
 }
 function err(text: string) {
   process.stderr.write(redact(`${text}\n`));
@@ -112,7 +112,7 @@ export async function main(): Promise<number> {
   const min = (v["min-severity"] ?? "info") as Severity;
   if (!SEVERITIES.includes(min)) throw new Error(`--min-severity must be one of ${SEVERITIES.join(", ")}`);
   const emit = async (text: string) => {
-    if (v.out) { await writeFile(resolve(v.out), redact(text)); err(`Written to ${v.out}`); } else out(text);
+    if (v.out) { await writeFile(resolve(v.out), redactOutput(text)); err(`Written to ${v.out}`); } else out(text);
   };
 
   switch (cmd) {

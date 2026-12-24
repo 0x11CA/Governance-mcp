@@ -186,9 +186,27 @@ node /path/to/Governance-mcp/dist/cli/main.js serve --allow-root /path/to/your/p
 claude mcp add governance -- node /path/to/Governance-mcp/dist/cli/main.js serve --allow-root /path/to/your/projects
 ```
 
+### Claude desktop app, Code tab (verified to work)
+
+Add a `.mcp.json` file to the project folder:
+
+```json
+{
+  "mcpServers": {
+    "governance": {
+      "command": "node",
+      "args": ["/path/to/Governance-mcp/dist/cli/main.js", "serve", "--allow-root", "/path/to/your/project"]
+    }
+  }
+}
+```
+
+Desktop apps don't always see your shell's `PATH`. If `node` isn't found, or is older than 22.12 (common with
+nvm), use the full path from `which node` as the `command`.
+
 ### Other clients (not yet verified)
 
-Claude Desktop, Cursor, Windsurf, VS Code, Gemini CLI, Codex and others use the same command in their MCP
+The Claude desktop app's chat, Cursor, Windsurf, VS Code, Gemini CLI, Codex and others use the same command in their MCP
 configuration:
 
 ```json
