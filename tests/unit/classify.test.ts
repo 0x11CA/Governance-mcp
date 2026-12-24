@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inferField, words } from "../../src/core/classify.js";
+import { inferField, isFreeForm, words } from "../../src/core/classify.js";
 
 const f = (name: string, type = "varchar(255)", comment: string | null = null) => ({ name, type, nullable: true, comment, generated: false });
 const cats = (entity: string, name: string, type?: string, comment?: string | null) => inferField(entity, f(name, type, comment)).categories.sort();
@@ -49,4 +49,29 @@ test("protection hints are inferred, never declared", () => {
   assert.equal(inferField("C", f("iban", "varchar(34)", "AES-GCM encrypted by the app")).protection?.value, "encrypted");
   assert.equal(inferField("C", f("panLast4")).protection?.value, "masked");
   assert.equal(inferField("C", f("iban")).protection, null);
+});
+
+test("names and address parts are personal unless the table describes an organisation", () => {
+  for (const n of ["legalName", "nickname", "accountHolderName", "payeeName", "counterpartyName", "screenedName", "matchedName", "alias", "maidenName"]) assert.deepEqual(cats("Recipients", n), ["PERSONAL"], n);
+  for (const n of ["city", "addressLine1", "line2", "buildingNo", "flatNumber", "poBox", "district", "landmark"]) assert.deepEqual(cats("Recipients", n), ["PERSONAL"], n);
+  for (const n of ["city", "addressLine1", "legalName", "accountHolderName"]) {
+    assert.deepEqual(cats("MerchantAddresses", n), [], `${n} in an organisation table`);
+    assert.deepEqual(cats("VendorProfiles", n), [], `${n} in an organisation table`);
+  }
+  assert.deepEqual(cats("CompanyParties", "city"), ["PERSONAL"], "people linked to a company are still people");
+  assert.deepEqual(cats("Recipients", "cityId", "bigint"), [], "a reference to a city is not the city");
+});
+
+test("masked, hashed and fingerprinted account numbers are financial identifiers", () => {
+  for (const n of ["accountMasked", "maskedAccount", "accountFingerprint", "accountHash", "accountLast4"]) assert.deepEqual(cats("PayoutAccounts", n), ["FINANCIAL_ID"], n);
+});
+
+test("free-form fields are recognised by name or type, configuration JSON is not", () => {
+  for (const [n, t] of [["notes", "text"], ["internalRemarks", "varchar(500)"], ["answersJson", "json"], ["valueText", "text"], ["valueEnc", "varbinary(512)"], ["payload", "json"], ["memo", "varchar(255)"], ["attachment", "longblob"], ["extraData", "json"]] as const) {
+    assert.ok(isFreeForm(f(n, t)), n);
+  }
+  for (const [n, t] of [["validationRules", "json"], ["payloadSchema", "json"], ["optionsConfig", "json"], ["defaultValue", "json"], ["bodyHtml", "longtext"], ["status", "varchar(20)"], ["notesCount", "int"]] as const) {
+    assert.ok(!isFreeForm(f(n, t)), n);
+  }
+  assert.ok(!isFreeForm({ ...f("notes", "text"), generated: true }), "a generated column is calculated");
 });

@@ -214,7 +214,7 @@ All tools are read-only and annotated as such. None of them writes files.
 | `list_standards` | Standards, controls and rules, with verification status |
 | `init_config` | Returns a *proposed* `governance.yaml` from the schema (writes nothing) |
 | `classify_schema` | Inferred and declared classification of every field |
-| `assess` | Full assessment: results, scope decisions, coverage (`markdown`, `json` or `sarif`) |
+| `assess` | Assessment: results, scope decisions, coverage. `summary` (the default: findings grouped by rule, fits any project), `markdown` (full evidence and fix steps), `json` or `sarif`; filter with `rules` and `target` |
 | `review_schema_change` | Reviews proposed DDL against the current design **before** it is written; lists blocking issues and decisions needed |
 | `diff_schema` | Schema changes since the saved snapshot |
 | `check_retention` | Live, opt-in: counts rows past their retention period (numbers only) |
@@ -225,12 +225,16 @@ Prompts: `governance_review` and `fill_register`.
 A good instruction for your assistant: *"Before writing any migration, call `review_schema_change` and fix every
 blocking issue."*
 
+On a large project, start with the summary, then ask for the details of one rule or table, e.g. *"assess with
+rules GOV-005 and target `Customer*`, as markdown"*. A full report too large for one answer (over 200,000
+characters) is replaced by the summary, with a note, rather than cut off.
+
 ## CLI
 
 ```text
 governance-mcp <command> [options]
 
-  check              Assess the project (markdown | json | sarif)
+  check              Assess the project (markdown | summary | json | sarif)
   classify           Inferred and declared classification of fields
   review-change <f>  Review proposed DDL in a file inside the project
   diff | snapshot    Compare with / save the schema snapshot (.governance/schema-snapshot.json)
@@ -246,6 +250,7 @@ governance-mcp <command> [options]
 Common options:
 - `--project <dir>`
 - `--format <f>`
+- `--rule <id>` (repeatable) and `--target <glob>`: only these rules or targets
 - `--min-severity <s>`
 - `--live`
 - `--retention-counts`
@@ -387,8 +392,8 @@ The tests cover each of these, including live tests against MySQL 8.0 and 8.4 an
 | ISO/IEC 27001 Annex A | 2022 | Framework |
 | DAMA-DMBOK | 2nd edition | Framework |
 
-- **Not yet checked:** references not yet confirmed against the official text are marked *to be confirmed* in every
-  report. This currently applies to GDPR articles, PCI DSS requirement numbers and ISO control titles.
+- **Not yet checked:** references not yet confirmed against the official text carry an **[unconfirmed]** flag in front
+  of each reference, in every report (SARIF tags end in `:unconfirmed`). This currently applies to GDPR articles, PCI DSS requirement numbers and ISO control titles.
 - **No standard text is copied:** only identifiers and short paraphrases are stored.
 - **Scope:** each standard gets an applicability decision with a reason. A law or regulation can only be ruled out by
   a trusted approval.
@@ -458,7 +463,7 @@ principles:
    - The tool never claims to certify compliance.
 2. **Metadata only:** no change may read, return or store database values.
 3. **Untrusted project configuration:** it may never disable mandatory checks or approve its own exceptions.
-4. **Standards references:** verified against the official source, or marked *to be confirmed*. Never invent
+4. **Standards references:** verified against the official source, or marked **[unconfirmed]**. Never invent
    requirement numbers, and never copy standard text.
 5. **Tests:** every rule, parser and adapter change comes with tests, including false positives and security cases.
 6. **Fixtures:** invented names and data only. Never real schemas, customer data or credentials.

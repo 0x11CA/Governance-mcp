@@ -8,7 +8,8 @@ import { catalogSummary, proposeConfig, reviewChange, runAssessment, schemaDiff,
 import { reviewJson, reviewMarkdown } from "../app/review-report.js";
 import { VERSION } from "../app/version.js";
 import { baselineIntact, gate, makeBaseline, type Baseline } from "../core/baseline.js";
-import { toMarkdown } from "../core/report/markdown.js";
+import { toMarkdown, toSummaryMarkdown } from "../core/report/markdown.js";
+import { filterAssessment } from "../core/filter.js";
 import { toJson, toSarif } from "../core/report/formats.js";
 import { toDpia, toRegister } from "../core/report/register.js";
 import { redact } from "../core/report/redact.js";
@@ -41,7 +42,9 @@ Commands
 
 Common options
   --project <dir>        Project folder (default: current folder)
-  --format <f>           markdown | json | sarif
+  --format <f>           markdown | summary | json | sarif (summary groups findings by rule)
+  --rule <id>            Only this rule (repeatable), e.g. --rule GOV-005
+  --target <glob>        Only these targets, e.g. --target "Company*" or --target "*.email"
   --min-severity <s>     critical | high | medium | low | info
   --live                 Use live sources (trusted profile + authorisation needed)
   --retention-counts     Counts-only retention check on live sources (needs authorisation)
@@ -93,7 +96,7 @@ export async function main(): Promise<number> {
   const { values: v, positionals } = parseArgs({
     allowPositionals: true,
     options: {
-      project: { type: "string" }, format: { type: "string" }, "min-severity": { type: "string" }, live: { type: "boolean" },
+      project: { type: "string" }, format: { type: "string" }, rule: { type: "string", multiple: true }, target: { type: "string" }, "min-severity": { type: "string" }, live: { type: "boolean" },
       "retention-counts": { type: "boolean" }, policy: { type: "string" }, approvals: { type: "string" }, out: { type: "string" },
       baseline: { type: "string" }, "update-baseline": { type: "boolean" }, "fail-on": { type: "string" }, "fail-on-warning": { type: "boolean" },
       "allow-incomplete": { type: "boolean" }, "allow-root": { type: "string", multiple: true }, profile: { type: "string" }, check: { type: "string" },
@@ -122,7 +125,9 @@ export async function main(): Promise<number> {
       const r = await runAssessment({ ...base, live: v.live, retentionCounts: v["retention-counts"] });
       for (const n of r.notes) err(`note: ${n}`);
       const f = v.format ?? "markdown";
-      await emit(f === "json" ? toJson(r.assessment) : f === "sarif" ? toSarif(r.assessment) : toMarkdown(r.assessment, { minSeverity: min, includePasses: v["include-passes"] }));
+      if (!["markdown", "summary", "json", "sarif"].includes(f)) throw new Error("--format must be markdown, summary, json or sarif");
+      const a = filterAssessment(r.assessment, { rules: v.rule, target: v.target });
+      await emit(f === "json" ? toJson(a) : f === "sarif" ? toSarif(a) : f === "summary" ? toSummaryMarkdown(a, { minSeverity: min }) : toMarkdown(a, { minSeverity: min, includePasses: v["include-passes"] }));
       return r.assessment.complete ? 0 : 2;
     }
     case "classify": {

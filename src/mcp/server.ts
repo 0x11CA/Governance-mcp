@@ -6,9 +6,11 @@ import { z } from "zod";
 import { catalogSummary, proposeConfig, reviewChange, runAssessment, schemaDiff, type RunOptions } from "../app/index.js";
 import { VERSION } from "../app/version.js";
 import { reviewJson, reviewMarkdown } from "../app/review-report.js";
-import { toMarkdown, UNTRUSTED_NOTE } from "../core/report/markdown.js";
+import { toMarkdown, toSummaryMarkdown, UNTRUSTED_NOTE } from "../core/report/markdown.js";
 import { toJson, toSarif } from "../core/report/formats.js";
 import { toDpia, toRegister } from "../core/report/register.js";
+import { filterAssessment } from "../core/filter.js";
+import { REFS_NOTE } from "../core/report/refs.js";
 import { redact } from "../core/report/redact.js";
 import { cleanText } from "../core/report/sanitize.js";
 import { resolveProject } from "../config/paths.js";
@@ -36,7 +38,7 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 
 export function createServer(opts: ServerOptions): McpServer {
   const server = new McpServer({ name: "governance-mcp", version: VERSION }, {
-    instructions: `Assesses a project's data stores against data-governance, privacy and security requirements from metadata only. It reports evidence; it does not certify compliance. ${UNTRUSTED_NOTE} Call review_schema_change before writing a migration.`,
+    instructions: `Assesses a project's data stores against data-governance, privacy and security requirements from metadata only. It reports evidence; it does not certify compliance. ${UNTRUSTED_NOTE} ${REFS_NOTE} Call review_schema_change before writing a migration. Start with assess (format summary); ask for details of one rule or table with rules/target.`,
   });
   const running = new Map<string, Promise<unknown>>();
 
@@ -102,13 +104,15 @@ export function createServer(opts: ServerOptions): McpServer {
     description: "Runs every applicable rule and returns results with status, severity, confidence, evidence, standard references and remediation, plus scope decisions and coverage. Live sources are used only when live=true, a trusted profile allows it and a person authorises it.",
     inputSchema: {
       project,
-      format: z.enum(["markdown", "json", "sarif"]).default("markdown").describe("Output format."),
-      minSeverity: severity.default("info").describe("Lowest severity to list (markdown)."),
+      format: z.enum(["summary", "markdown", "json", "sarif"]).default("summary").describe("summary: findings grouped by rule (always fits; start here). markdown: full detail with evidence and fix steps (use with rules/target on large projects). json, sarif: machine-readable."),
+      rules: z.array(z.string().regex(/^[A-Za-z]{2,10}-\d{3}$/)).max(50).optional().describe("Only these rules, e.g. [\"GOV-005\", \"PRIV-001\"]."),
+      target: z.string().max(256).optional().describe("Only these targets (glob), e.g. \"UserAccounts\" or \"Company*\" or \"*.email\"."),
+      minSeverity: severity.default("info").describe("Lowest severity to list (summary and markdown)."),
       live: z.boolean().default(false).describe("Also use live database sources (needs a trusted profile and a person's authorisation)."),
       includePasses: z.boolean().default(false).describe("List passed checks too (markdown)."),
     },
     annotations: { ...READ_ONLY, openWorldHint: true },
-  }, async ({ project: p, format, minSeverity, live, includePasses }) => {
+  }, async ({ project: p, format, rules, target, minSeverity, live, includePasses }) => {
     try {
       const r = await guarded(p, async (root) => {
         const auth = new Set<"connect" | "retention-counts">();
@@ -116,14 +120,22 @@ export function createServer(opts: ServerOptions): McpServer {
         return runAssessment({ ...base(root), live, sessionAuthorised: auth });
       });
       const notes = r.notes.length ? `\n\nNotes:\n${r.notes.map((n) => `- ${n}`).join("\n")}` : "";
+      const a = filterAssessment(r.assessment, { rules, target });
+      // Too large for one answer: send the grouped summary instead of cutting the report off.
+      const tooBig = (body: string) => body.length > MAX_OUTPUT;
+      const fallback = (what: string) => text(`> The ${what} for this project is larger than ${MAX_OUTPUT} characters, so here is the grouped summary. For details, call assess again with \`rules\` and/or \`target\`, or use the CLI.\n\n${toSummaryMarkdown(a, { minSeverity })}${notes}`);
       if (format === "json") {
+        const body = toJson(a);
+        if (tooBig(body)) return fallback("JSON report");
         // The JSON stays parseable on its own; notes go in a second block.
-        const out = text(toJson(r.assessment));
+        const out = text(body);
         if (notes) out.content.push(text(notes.trim()).content[0]!);
         return out;
       }
-      if (format === "sarif") return text(toSarif(r.assessment));
-      return text(toMarkdown(r.assessment, { minSeverity, includePasses }) + notes);
+      if (format === "sarif") { const body = toSarif(a); return tooBig(body) ? fallback("SARIF report") : text(body); }
+      if (format === "summary") return text(toSummaryMarkdown(a, { minSeverity }) + notes);
+      const body = toMarkdown(a, { minSeverity, includePasses }) + notes;
+      return tooBig(body) ? fallback("full report") : text(body);
     } catch (e) { return failure(e); }
   });
 
@@ -193,7 +205,7 @@ export function createServer(opts: ServerOptions): McpServer {
     description: "Review a project's data governance and explain the most important fixes.",
     argsSchema: { project: z.string().describe("Project folder") },
   }, ({ project: p }) => ({
-    messages: [{ role: "user", content: { type: "text", text: `Use the governance-mcp tools on ${p}: run assess (minSeverity high), then explain the mandatory and high findings, what evidence each rests on (verified, declared or inferred), and the fixes in order. Don't describe the project as compliant: the tool reports evidence only.` } }],
+    messages: [{ role: "user", content: { type: "text", text: `Use the governance-mcp tools on ${p}: run assess (format summary, minSeverity high), then explain the mandatory and high findings (call assess with rules/target for the evidence of any of them), what evidence each rests on (verified, declared or inferred), and the fixes in order. Quote references marked [unconfirmed] as unconfirmed. Don't describe the project as compliant: the tool reports evidence only.` } }],
   }));
 
   server.registerPrompt("fill_register", {

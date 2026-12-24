@@ -142,3 +142,18 @@ test("snapshot then diff reports added fields; register is a DRAFT", async () =>
   const dpia = await cli(["register", "--dpia", "--project", p], { GOVERNANCE_MCP_HOME: home });
   assert.match(dpia.stdout, /DRAFT/);
 });
+
+test("check: summary format, rule and target filters, and an unknown format refused", async () => {
+  const home = await useTrustHome();
+  const p = await makeProject({ "governance.yaml": CONFIG(), "db/1.sql": SCHEMA });
+  const sum = await cli(["check", "--project", p, "--format", "summary"], { GOVERNANCE_MCP_HOME: home });
+  assert.equal(sum.code, 0, sum.stderr);
+  assert.match(sum.stdout, /Governance assessment \(summary\)/);
+  const f = await cli(["check", "--project", p, "--format", "json", "--rule", "GOV-001", "--rule", "DQ-001", "--target", "*"], { GOVERNANCE_MCP_HOME: home });
+  const j = JSON.parse(f.stdout);
+  assert.ok(j.results.length > 0 && j.results.every((r: { ruleId: string }) => ["GOV-001", "DQ-001"].includes(r.ruleId)));
+  assert.deepEqual(j.filter.rules, ["GOV-001", "DQ-001"]);
+  const bad = await cli(["check", "--project", p, "--format", "html"], { GOVERNANCE_MCP_HOME: home });
+  assert.equal(bad.code, 2);
+  assert.match(bad.stderr, /--format must be/);
+});

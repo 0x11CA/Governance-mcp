@@ -18,7 +18,7 @@ export function toSarif(a: Assessment): string {
       name: id.replace(/-/g, ""),
       shortDescription: { text: r.title },
       help: { text: [r.remediation.summary, ...r.remediation.steps].join("\n") },
-      properties: { tags: r.standards.map((s) => `${s.standard}:${s.ref}`), mandatory: r.mandatory },
+      properties: { tags: r.standards.map((s) => `${s.standard}:${s.ref}${s.verified ? "" : ":unconfirmed"}`), mandatory: r.mandatory },
     };
   });
   const sarif = {

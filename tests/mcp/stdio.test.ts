@@ -42,7 +42,7 @@ test("every tool runs against the fixture", async () => {
     ["classify_schema", { project: PROJECT }, /CARD_AUTH_DATA/],
     ["assess", { project: PROJECT }, /PCI-001/],
     ["assess", { project: PROJECT, format: "sarif" }, /"version": "2\.1\.0"/],
-    ["review_schema_change", { project: PROJECT, ddl: "ALTER TABLE Users ADD COLUMN pin VARCHAR(8);" }, /Blocking|blocking/],
+    ["review_schema_change", { project: PROJECT, ddl: "ALTER TABLE Users ADD COLUMN pin VARCHAR(8);" }, /Blocking[\s\S]*References: [^\n]*pci-dss/],
     ["diff_schema", { project: PROJECT }, /snapshot/i],
     ["check_retention", { project: PROJECT }, /./],
     ["generate_register", { project: PROJECT }, /DRAFT/],

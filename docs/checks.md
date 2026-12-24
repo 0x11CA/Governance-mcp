@@ -7,40 +7,41 @@ This tool assesses technical evidence. It does not certify compliance and is not
 **Mandatory** rules ignore scope decisions, rule overrides, exceptions and baselines: a failing mandatory check always
 fails the gate until it is fixed. The admin policy can add rules to the mandatory set, never remove them.
 
-References marked *(to be confirmed)* have not yet been checked against the official text.
+References marked **[unconfirmed]** have not yet been checked against the official text.
 
 | Rule | Severity | Mandatory | Title | Needs | References |
 |---|---|---|---|---|---|
-| GOV-001 | medium |  | Every entity has a named owner |  | dama Data Governance *(to be confirmed)*; iso27001 A.5.9 *(to be confirmed)* |
-| GOV-002 | low |  | Every entity is documented | comments | dama Metadata Management *(to be confirmed)* |
-| GOV-003 | low |  | Fields holding personal or sensitive data are documented | comments | dama Metadata Management *(to be confirmed)*; owasp-asvs 14.1.1 |
-| GOV-004 | high |  | Personal data has a recorded purpose and legal basis |  | gdpr Art. 6 *(to be confirmed)*; gdpr Art. 30 *(to be confirmed)*; pdpl-er Art. 28-29; iso27001 A.5.34 *(to be confirmed)* |
-| GOV-005 | high |  | Personal data has a retention period that is enforced |  | gdpr Art. 5(1)(e) *(to be confirmed)*; pdpl-er Art. 27; iso27001 A.8.10 *(to be confirmed)*; owasp-asvs 14.2.7; pci-dss 3.2.1 *(to be confirmed)* |
-| GOV-006 | medium |  | Retention policies point at real date fields |  | owasp-asvs 14.2.7; iso27001 A.8.10 *(to be confirmed)* |
-| GOV-008 | medium |  | Classification of personal and sensitive fields is confirmed |  | owasp-asvs 14.1.1; iso27001 A.5.12 *(to be confirmed)* |
-| GOV-009 | medium |  | Declared entity classification is not lower than its contents |  | iso27001 A.5.12 *(to be confirmed)*; owasp-asvs 14.1.1 |
-| PRIV-001 | high |  | Restricted personal data is protected |  | owasp-asvs 14.1.2; owasp-asvs 14.2.4; gdpr Art. 32 *(to be confirmed)*; gdpr Art. 9 *(to be confirmed)*; pdpl-er Art. 26; pdpl topic:sensitive-data *(to be confirmed)*; iso27001 A.8.24 *(to be confirmed)*; iso27001 A.5.34 *(to be confirmed)*; dama Data Security *(to be confirmed)* |
-| PRIV-002 | medium |  | Logs and audit trails don't hold unnecessary personal data |  | owasp-asvs 16.2.5; iso27001 A.8.15 *(to be confirmed)*; gdpr Art. 5(1)(c) *(to be confirmed)* |
-| SEC-001 | critical | yes | Credentials are never stored readable |  | owasp-asvs 11.4.2; owasp-asvs 11.4.1; owasp-asvs 13.3.1; iso27001 A.5.17 *(to be confirmed)*; pci-dss 8.3.2 *(to be confirmed)* |
-| SEC-002 | high |  | An audit trail exists |  | owasp-asvs 16.1.1; iso27001 A.8.15 *(to be confirmed)*; gdpr Art. 5(2) *(to be confirmed)* |
-| SEC-003 | medium |  | The audit trail can't be changed or deleted | triggers | owasp-asvs 16.4.2; iso27001 A.8.15 *(to be confirmed)*; pci-dss 10.3 *(to be confirmed)* |
-| SEC-004 | high |  | Tenant-owned entities carry the tenant field |  | owasp-asvs 8.4.1; owasp-asvs 8.2.2; iso27001 A.8.3 *(to be confirmed)* |
-| SEC-005 | medium |  | Links between tenant-owned entities include the tenant field | relations | owasp-asvs 8.4.1; dama Data Modeling and Design *(to be confirmed)* |
-| SEC-006 | critical | yes | Database connections use TLS with a verified certificate | transport | owasp-asvs 12.3.1; owasp-asvs 12.3.2; iso27001 A.8.24 *(to be confirmed)* |
-| SEC-007 | critical | yes | The assessment account is read-only (least privilege) | privileges | owasp-asvs 13.2.2; iso27001 A.8.3 *(to be confirmed)* |
-| PCI-001 | critical | yes | Sensitive authentication data is not stored |  | pci-dss 3.3.1 *(to be confirmed)* |
-| PCI-002 | critical | yes | Card numbers (PAN) are unreadable wherever stored |  | pci-dss 3.5.1 *(to be confirmed)* |
-| RET-001 | high |  | No rows are kept past their retention period | retentionCounts | gdpr Art. 5(1)(e) *(to be confirmed)*; pdpl-er Art. 27; iso27001 A.8.10 *(to be confirmed)*; owasp-asvs 14.2.7 |
-| DQ-001 | medium |  | Every table has a primary key | primaryKeys | dama Data Modeling and Design *(to be confirmed)*; dama Data Quality *(to be confirmed)* |
-| DQ-002 | low |  | Reference fields are enforced by foreign keys | relations | dama Data Quality *(to be confirmed)*; dama Data Modeling and Design *(to be confirmed)* |
-| DQ-003 | high |  | Money is stored as exact decimals | fields | dama Data Quality *(to be confirmed)* |
-| DQ-004 | low |  | Text uses a full Unicode character set | charset | dama Data Quality *(to be confirmed)* |
-| CON-001 | medium |  | Design and deployed database have the same entities |  | dama Metadata Management *(to be confirmed)* |
-| CON-002 | medium |  | Design and deployed fields match |  | dama Metadata Management *(to be confirmed)*; dama Data Quality *(to be confirmed)* |
-| CON-003 | medium |  | Triggers in the design are deployed |  | owasp-asvs 16.4.2; dama Metadata Management *(to be confirmed)* |
+| GOV-001 | medium |  | Every entity has a named owner |  | **[unconfirmed]** dama Data Governance; **[unconfirmed]** iso27001 A.5.9 |
+| GOV-002 | low |  | Every entity is documented | comments | **[unconfirmed]** dama Metadata Management |
+| GOV-003 | low |  | Fields holding personal or sensitive data are documented | comments | **[unconfirmed]** dama Metadata Management; owasp-asvs 14.1.1 |
+| GOV-004 | high |  | Personal data has a recorded purpose and legal basis |  | **[unconfirmed]** gdpr Art. 6; **[unconfirmed]** gdpr Art. 30; pdpl-er Art. 28-29; **[unconfirmed]** iso27001 A.5.34 |
+| GOV-005 | high |  | Personal data has a retention period that is enforced |  | **[unconfirmed]** gdpr Art. 5(1)(e); pdpl-er Art. 27; **[unconfirmed]** iso27001 A.8.10; owasp-asvs 14.2.7; **[unconfirmed]** pci-dss 3.2.1 |
+| GOV-006 | medium |  | Retention policies point at real date fields |  | owasp-asvs 14.2.7; **[unconfirmed]** iso27001 A.8.10 |
+| GOV-008 | medium |  | Classification of personal and sensitive fields is confirmed |  | owasp-asvs 14.1.1; **[unconfirmed]** iso27001 A.5.12 |
+| GOV-009 | medium |  | Declared entity classification is not lower than its contents |  | **[unconfirmed]** iso27001 A.5.12; owasp-asvs 14.1.1 |
+| GOV-010 | low |  | Free-form fields have a recorded classification |  | owasp-asvs 14.1.1; **[unconfirmed]** dama Metadata Management |
+| PRIV-001 | high |  | Restricted personal data is protected |  | owasp-asvs 14.1.2; owasp-asvs 14.2.4; **[unconfirmed]** gdpr Art. 32; **[unconfirmed]** gdpr Art. 9; pdpl-er Art. 26; **[unconfirmed]** pdpl topic:sensitive-data; **[unconfirmed]** iso27001 A.8.24; **[unconfirmed]** iso27001 A.5.34; **[unconfirmed]** dama Data Security |
+| PRIV-002 | medium |  | Logs and audit trails don't hold unnecessary personal data |  | owasp-asvs 16.2.5; **[unconfirmed]** iso27001 A.8.15; **[unconfirmed]** gdpr Art. 5(1)(c) |
+| SEC-001 | critical | yes | Credentials are never stored readable |  | owasp-asvs 11.4.2; owasp-asvs 11.4.1; owasp-asvs 13.3.1; **[unconfirmed]** iso27001 A.5.17; **[unconfirmed]** pci-dss 8.3.2 |
+| SEC-002 | high |  | An audit trail exists |  | owasp-asvs 16.1.1; **[unconfirmed]** iso27001 A.8.15; **[unconfirmed]** gdpr Art. 5(2) |
+| SEC-003 | medium |  | The audit trail can't be changed or deleted | triggers | owasp-asvs 16.4.2; **[unconfirmed]** iso27001 A.8.15; **[unconfirmed]** pci-dss 10.3 |
+| SEC-004 | high |  | Tenant-owned entities carry the tenant field |  | owasp-asvs 8.4.1; owasp-asvs 8.2.2; **[unconfirmed]** iso27001 A.8.3 |
+| SEC-005 | medium |  | Links between tenant-owned entities include the tenant field | relations | owasp-asvs 8.4.1; **[unconfirmed]** dama Data Modeling and Design |
+| SEC-006 | critical | yes | Database connections use TLS with a verified certificate | transport | owasp-asvs 12.3.1; owasp-asvs 12.3.2; **[unconfirmed]** iso27001 A.8.24 |
+| SEC-007 | critical | yes | The assessment account is read-only (least privilege) | privileges | owasp-asvs 13.2.2; **[unconfirmed]** iso27001 A.8.3 |
+| PCI-001 | critical | yes | Sensitive authentication data is not stored |  | **[unconfirmed]** pci-dss 3.3.1 |
+| PCI-002 | critical | yes | Card numbers (PAN) are unreadable wherever stored |  | **[unconfirmed]** pci-dss 3.5.1 |
+| RET-001 | high |  | No rows are kept past their retention period | retentionCounts | **[unconfirmed]** gdpr Art. 5(1)(e); pdpl-er Art. 27; **[unconfirmed]** iso27001 A.8.10; owasp-asvs 14.2.7 |
+| DQ-001 | medium |  | Every table has a primary key | primaryKeys | **[unconfirmed]** dama Data Modeling and Design; **[unconfirmed]** dama Data Quality |
+| DQ-002 | low |  | Reference fields are enforced by foreign keys | relations | **[unconfirmed]** dama Data Quality; **[unconfirmed]** dama Data Modeling and Design |
+| DQ-003 | high |  | Money is stored as exact decimals | fields | **[unconfirmed]** dama Data Quality |
+| DQ-004 | low |  | Text uses a full Unicode character set | charset | **[unconfirmed]** dama Data Quality |
+| CON-001 | medium |  | Design and deployed database have the same entities |  | **[unconfirmed]** dama Metadata Management |
+| CON-002 | medium |  | Design and deployed fields match |  | **[unconfirmed]** dama Metadata Management; **[unconfirmed]** dama Data Quality |
+| CON-003 | medium |  | Triggers in the design are deployed |  | owasp-asvs 16.4.2; **[unconfirmed]** dama Metadata Management |
 | CON-004 | medium |  | Declared protection is consistent with the field type |  | owasp-asvs 14.2.4 |
-| CFG-001 | high |  | Project config doesn't try to weaken mandatory checks |  | dama Data Governance *(to be confirmed)* |
-| CFG-002 | low |  | Exception requests are valid and approved |  | dama Data Governance *(to be confirmed)* |
+| CFG-001 | high |  | Project config doesn't try to weaken mandatory checks |  | **[unconfirmed]** dama Data Governance |
+| CFG-002 | low |  | Exception requests are valid and approved |  | **[unconfirmed]** dama Data Governance |
 
 ## Remediation
 
@@ -95,6 +96,13 @@ Confirm or correct what the tool inferred from the field name.
 Raise the entity's classification, or correct the field classifications that drive it.
 
 1. Check `classification:` for the entity in governance.yaml against its most sensitive field.
+
+### GOV-010: Free-form fields have a recorded classification
+
+Say what the free-text, JSON or file field may hold, so its protection and retention can be decided.
+
+1. Add the field under the entity's `fields:` in governance.yaml with the categories it may hold, or `ignore` if it never holds personal or sensitive data.
+1. Where people can type anything, treat it as possibly personal and keep it out of logs.
 
 ### PRIV-001: Restricted personal data is protected
 

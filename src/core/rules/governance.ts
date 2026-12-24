@@ -215,4 +215,29 @@ export const GOV_009: RuleDef = {
   },
 };
 
-export const GOVERNANCE_RULES = [GOV_001, GOV_002, GOV_003, GOV_004, GOV_005, GOV_006, GOV_008, GOV_009];
+export const GOV_010: RuleDef = {
+  id: "GOV-010",
+  title: "Free-form fields have a recorded classification",
+  severity: "low",
+  controls: ["owasp-asvs:14.1.1", "dama:Metadata Management"],
+  remediation: {
+    summary: "Say what the free-text, JSON or file field may hold, so its protection and retention can be decided.",
+    steps: ["Add the field under the entity's `fields:` in governance.yaml with the categories it may hold, or `ignore` if it never holds personal or sensitive data.", "Where people can type anything, treat it as possibly personal and keep it out of logs."],
+    example: "entities:\n  SupportTickets:\n    fields:\n      notes: { categories: [PERSONAL] }",
+  },
+  evaluate(ctx) {
+    const out: Draft[] = [];
+    for (const e of inScope(ctx)) {
+      for (const fc of classOf(ctx, e.name)?.fields ?? []) {
+        if (!fc.freeForm) continue;
+        const target = fieldTarget(e.name, fc.field);
+        const type = findField(e, fc.field)?.type ?? "unknown type";
+        if (fc.decided) out.push({ target, status: "PASS", confidence: "high", message: `Classification recorded for a free-form field: ${fc.categories.join(", ") || "not personal or sensitive"}.`, evidence: [declared("field classification recorded")] });
+        else out.push({ target, status: "WARNING", confidence: "medium", message: `Free-form field (${type}): its name and type can't show whether it holds personal data. Record what it may hold.`, evidence: [inferred(`free-form name or type: ${fc.field} ${type}`)] });
+      }
+    }
+    return out;
+  },
+};
+
+export const GOVERNANCE_RULES = [GOV_001, GOV_002, GOV_003, GOV_004, GOV_005, GOV_006, GOV_008, GOV_009, GOV_010];

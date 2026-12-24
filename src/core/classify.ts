@@ -12,11 +12,31 @@ const TERMS: Term[] = [
   ...T("CARD_AUTH_DATA", "cvv", "cvv2", "cvc", "cvc2", "card verification", "pin block", "track data", "track1", "track2", "magstripe"),
   ...T("CARD_DATA", "pan", "card number", "cardnumber", "cc number", "credit card", "primary account number"),
   ...T("CREDENTIAL", "password", "passwd", "pwd", "passphrase", "secret", "api key", "apikey", "access token", "refresh token", "token", "otp", "totp", "mfa secret", "private key", "pin", "security answer", "recovery code", "client secret"),
-  ...T("FINANCIAL_ID", "iban", "account number", "accountnumber", "account no", "bank account", "routing number", "sort code"),
+  ...T("FINANCIAL_ID", "iban", "account number", "accountnumber", "account no", "bank account", "routing number", "sort code", "account masked", "masked account", "account fingerprint", "account hash", "account last4"),
   ...T("GOVERNMENT_ID", "passport", "national id", "nationalid", "civil id", "civil number", "ssn", "social security", "tax number", "tax id", "tin", "id number", "identity number", "driver license", "driving licence", "driving license", "resident card", "residence permit", "nin"),
   ...T("SPECIAL_CATEGORY", "religion", "religious", "ethnicity", "ethnic", "race", "racial", "health", "medical", "diagnosis", "disability", "biometric", "biometrics", "face template", "genetic", "dna", "sexual orientation", "sex life", "political", "trade union", "criminal", "conviction"),
-  ...T("PERSONAL", "email", "e mail", "phone", "mobile", "telephone", "msisdn", "first name", "last name", "given name", "family name", "middle name", "full name", "surname", "display name", "contact name", "date of birth", "dob", "birth date", "birthdate", "birth place", "place of birth", "nationality", "gender", "sex", "address", "street", "postcode", "postal code", "zip", "zipcode", "ip", "ip address", "user agent", "latitude", "longitude", "geolocation", "device id", "photo", "selfie", "signature", "username", "user name"),
+  ...T("PERSONAL", "email", "e mail", "phone", "mobile", "telephone", "msisdn", "first name", "last name", "given name", "family name", "middle name", "full name", "surname", "display name", "contact name", "date of birth", "dob", "birth date", "birthdate", "birth place", "place of birth", "nationality", "gender", "sex", "ip", "ip address", "user agent", "latitude", "longitude", "geolocation", "device id", "photo", "selfie", "signature", "username", "user name"),
 ];
+
+/**
+ * Names and address parts that are personal when they can describe a person, but are business data in a table about
+ * an organisation (CompanyAddresses.city, CompanyBankAccounts.accountHolderName).
+ */
+const CONTEXT_TERMS: Term[] = T("PERSONAL",
+  "legal name", "nickname", "nick name", "alias", "maiden name", "holder name", "account holder", "account name",
+  "counterparty name", "payee name", "payer name", "beneficiary name", "recipient name", "sender name",
+  "screened name", "matched name", "person name",
+  "address", "street", "postcode", "postal code", "zip", "zipcode", "city", "town", "line1", "line2", "line3", "address line", "building no", "building number", "flat no", "flat number",
+  "apartment", "house number", "landmark", "po box", "pobox", "district", "neighbourhood", "neighborhood", "state province");
+
+const ORGANISATION_ENTITY = /(compan(y|ies)?|organi[sz]ation|business|merchant|vendor|supplier|platform|tenant|branch|corporate|employer|institution)/i;
+
+/** Free-form fields can hold anything, including personal data; a person has to say what they hold. */
+const FREE_FORM_LAST = new Set(["notes", "note", "remarks", "remark", "answer", "answers", "payload", "memo", "narrative", "freetext", "comments"]);
+const FREE_FORM_PHRASES = [["free", "text"], ["value", "text"], ["value", "json"], ["value", "enc"], ["raw", "data"], ["extra", "data"], ["form", "data"]];
+const FREE_FORM_TYPE = /^(json|longtext|mediumtext|longblob|mediumblob)\b/;
+/** JSON or long text that describes configuration, not people: schemas, rules, templates, options. */
+const CONFIG_WORDS = new Set(["schema", "schemas", "rule", "rules", "types", "config", "configuration", "settings", "options", "params", "parameters", "mapping", "definition", "definitions", "template", "html", "default", "defaults", "translations", "labels"]);
 
 /** Words that, right after a match, say the field is ABOUT the data rather than the data itself. */
 const METADATA_AFTER = new Set(["at", "on", "date", "time", "timestamp", "count", "status", "type", "verified", "confirmed", "enabled", "required", "id", "ids", "kind", "flag", "policy", "template", "length", "format", "rule", "label", "setting", "settings", "sent", "changed", "expires", "expiry", "expired", "attempts", "version", "algo", "algorithm", "provider", "channel", "country", "prefix", "mode", "level", "source", "updated", "created", "valid", "validated", "reset", "rotated"]);
@@ -27,7 +47,7 @@ const HASHED = new Set(["hash", "hashed", "digest", "fingerprint", "hmac", "sha2
 const ENCRYPTED = new Set(["enc", "encrypted", "cipher", "ciphertext", "crypt", "sealed"]);
 const MASKED = new Set(["last4", "masked", "mask", "truncated", "suffix", "first6", "redacted"]);
 
-const PERSON_ENTITY = /(^|[^a-z])(user|users|person|people|customer|customers|beneficiar|member|contact|employee|staff|owner|signator|director|shareholder|ubo|applicant|guardian|patient|student|individual)/i;
+const PERSON_ENTITY = /(^|[^a-z])(user|users|person|people|customer|customers|beneficiar|member|contact|employee|staff|owner|signator|director|shareholder|ubo|applicant|guardian|patient|student|individual|part(y|ies)|payee|payer|counterpart)/i;
 
 /** Splits "dateOfBirthEnc", "date_of_birth_enc", "DOB2" into lower-case words. */
 export function words(name: string): string[] {
@@ -48,6 +68,17 @@ function indexOfSeq(hay: string[], needle: string[], from = 0): number {
   return -1;
 }
 
+/** A field whose content can't be judged from its name or type (notes, answers, JSON, files). */
+export function isFreeForm(field: Field): boolean {
+  if (field.generated) return false;
+  const w = words(field.name);
+  // "notesEnc" and "answersJson" are notes and answers; the suffix only says how they're stored.
+  const core = w.length > 1 && ["enc", "encrypted", "json", "text"].includes(w[w.length - 1]!) ? w.slice(0, -1) : w;
+  if (FREE_FORM_LAST.has(core[core.length - 1] ?? "")) return true;
+  if (FREE_FORM_PHRASES.some((p) => indexOfSeq(w, p) >= 0)) return true;
+  return FREE_FORM_TYPE.test(field.type) && !w.some((x) => CONFIG_WORDS.has(x));
+}
+
 export type ProtectionHint = { value: Protection; basis: "declared" | "inferred"; indicators: string[] } | null;
 
 export type FieldClass = {
@@ -63,6 +94,8 @@ export type FieldClass = {
   indicators: string[];
   /** A person has recorded a decision for this field in governance.yaml. */
   decided: boolean;
+  /** Free text, JSON or files: may hold personal data that names can't reveal. */
+  freeForm: boolean;
   declaredEvidence?: string;
 };
 
@@ -92,7 +125,8 @@ export function inferField(entityName: string, field: Field): { categories: Cate
   const indicators: string[] = [];
   const consumed = new Set<number>();
   // Longest phrases first, so "pin block" wins over "pin".
-  const sorted = [...TERMS].sort((a, b) => b.words.length - a.words.length);
+  const organisation = ORGANISATION_ENTITY.test(entityName) && !PERSON_ENTITY.test(entityName.replace(ORGANISATION_ENTITY, " "));
+  const sorted = [...TERMS, ...(organisation ? [] : CONTEXT_TERMS)].sort((a, b) => b.words.length - a.words.length);
   for (const term of sorted) {
     let at = indexOfSeq(w, term.words);
     while (at >= 0) {
@@ -144,6 +178,14 @@ export function inferField(entityName: string, field: Field): { categories: Cate
   return { categories: [...cats], indicators, protection };
 }
 
+const PERSON_KEY = /^(user|person|customer|member|employee|account|contact|party|individual|subject|principal|staff)_?ids?$/i;
+
+function linkedToPerson(e: Entity): boolean {
+  return PERSON_ENTITY.test(e.name) ||
+    e.relations.some((r) => PERSON_ENTITY.test(r.targetEntity)) ||
+    e.fields.some((f) => PERSON_KEY.test(f.name));
+}
+
 export function classifyEntity(entity: Entity, d: ProjectDecisions): EntityClass {
   const dec = decisionsFor(d, entity.name);
   const fields: FieldClass[] = [];
@@ -177,6 +219,7 @@ export function classifyEntity(entity: Entity, d: ProjectDecisions): EntityClass
       protection,
       indicators: inferred.indicators,
       decided: decision !== undefined,
+      freeForm: isFreeForm(f) && inferred.categories.length === 0,
       declaredEvidence,
     });
   }
@@ -189,6 +232,7 @@ export function classifyEntity(entity: Entity, d: ProjectDecisions): EntityClass
     levelBasis: dec.classification ? "declared" : "inferred",
     categories,
     fields,
-    holdsPersonalData: categories.some((c) => c !== "CREDENTIAL"),
+    // Passwords, tokens and MFA secrets belong to someone: linked to a person, they're personal data too.
+    holdsPersonalData: categories.some((c) => c !== "CREDENTIAL") || (categories.includes("CREDENTIAL") && linkedToPerson(entity)),
   };
 }

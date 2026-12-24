@@ -7,6 +7,7 @@ import { emptyDecisions, NO_TRUST, type ProjectDecisions } from "../core/decisio
 import type { DataModel, LiveObservations } from "../core/model.js";
 import type { Assessment } from "../core/types.js";
 import { diffResults, diffSnapshots, snapshotOf, type ResultDiff, type SchemaChange, type Snapshot } from "../core/baseline.js";
+import { refLabel } from "../core/report/refs.js";
 import { cleanText } from "../core/report/sanitize.js";
 import { loadProjectConfig, type ProjectConfig } from "../config/project.js";
 import { loadPolicy } from "../config/policy.js";
@@ -115,7 +116,7 @@ export async function reviewChange(o: RunOptions & { proposal?: string; proposal
   const diff = diffResults(before, after);
   const blocking = [...diff.added, ...diff.changed.map((c) => c.after)]
     .filter((r) => (r.mandatory && (r.status === "FAIL" || r.untrustedClaim)) || (r.status === "FAIL" && r.severity === "critical"))
-    .map((r) => `${r.ruleId} ${cleanText(r.target)}: ${cleanText(r.message, 300)}`);
+    .map((r) => `${r.ruleId} ${cleanText(r.target)}: ${cleanText(r.message, 300)}${r.standards.length ? ` References: ${r.standards.map(refLabel).join("; ")}.` : ""}`);
   const decisionsNeeded = diff.added
     .filter((r) => ["GOV-001", "GOV-004", "GOV-005", "GOV-008", "PRIV-001", "SEC-001", "PCI-002"].includes(r.ruleId))
     .map((r) => `${cleanText(r.target)}: ${r.title}`);

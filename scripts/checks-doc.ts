@@ -15,7 +15,7 @@ const lines = [
   "**Mandatory** rules ignore scope decisions, rule overrides, exceptions and baselines: a failing mandatory check always",
   "fails the gate until it is fixed. The admin policy can add rules to the mandatory set, never remove them.",
   "",
-  "References marked *(to be confirmed)* have not yet been checked against the official text.",
+  "References marked **[unconfirmed]** have not yet been checked against the official text.",
   "",
   "| Rule | Severity | Mandatory | Title | Needs | References |",
   "|---|---|---|---|---|---|",
@@ -23,7 +23,7 @@ const lines = [
 for (const r of BUILTIN_RULES) {
   const refs = r.controls.map((id) => {
     const c = controlById(id);
-    return c ? `${c.standard} ${c.ref}${c.verified ? "" : " *(to be confirmed)*"}` : id;
+    return c ? `${c.verified ? "" : "**[unconfirmed]** "}${c.standard} ${c.ref}` : id;
   }).join("; ");
   lines.push(`| ${r.id} | ${r.severity} | ${BUILTIN_MANDATORY.includes(r.id) ? "yes" : ""} | ${r.title} | ${(r.needs ?? []).join(", ")} | ${refs} |`);
 }

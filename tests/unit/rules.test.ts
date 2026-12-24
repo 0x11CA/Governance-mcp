@@ -280,3 +280,30 @@ describe("completeness", () => {
     assert.equal(run({ sql: USERS }).generatedAt, NOW.toISOString());
   });
 });
+
+describe("fixes found on a large project", () => {
+  test("credentials tied to a person count as personal data (GOV-004/005)", () => {
+    const sql = [
+      "CREATE TABLE Members (id INT NOT NULL, PRIMARY KEY (id));",
+      "CREATE TABLE LoginSecrets (id INT NOT NULL, memberId INT NOT NULL, secretHash VARCHAR(255), PRIMARY KEY (id), CONSTRAINT fk1 FOREIGN KEY (memberId) REFERENCES Members (id));",
+      "CREATE TABLE SignInTokens (id INT NOT NULL, userId INT NOT NULL, tokenHash VARCHAR(255), PRIMARY KEY (id));",
+      "CREATE TABLE ServiceKeys (id INT NOT NULL, apiKeyHash VARCHAR(255), PRIMARY KEY (id));",
+    ].join("\n");
+    const a = run({ sql, trust: ALL_IN_SCOPE });
+    assert.equal(one(a, "GOV-004", "LoginSecrets").status, "FAIL", "linked by foreign key");
+    assert.equal(one(a, "GOV-005", "SignInTokens").status, "FAIL", "linked by a person key");
+    assert.equal(find(a, "GOV-004", "ServiceKeys").length, 0, "a machine credential is not personal data");
+  });
+
+  test("GOV-010 asks what free-form fields hold, and passes once recorded", () => {
+    const sql = "CREATE TABLE SupportTickets (id INT NOT NULL, notes TEXT, payload JSON, rulesConfig JSON, PRIMARY KEY (id));";
+    const open = run({ sql, trust: ALL_IN_SCOPE });
+    assert.equal(one(open, "GOV-010", "SupportTickets.notes").status, "WARNING");
+    assert.equal(one(open, "GOV-010", "SupportTickets.payload").severity, "low");
+    assert.equal(find(open, "GOV-010", "SupportTickets.rulesConfig").length, 0);
+    const done = run({ sql, trust: ALL_IN_SCOPE, d: { entities: { SupportTickets: ent({ fields: { notes: { categories: ["PERSONAL"] } } }) } } });
+    assert.equal(one(done, "GOV-010", "SupportTickets.notes").status, "PASS", "classified as personal");
+    const none = run({ sql, trust: ALL_IN_SCOPE, d: { entities: { SupportTickets: ent({ fields: { payload: { categories: [] } } }) } } });
+    assert.equal(one(none, "GOV-010", "SupportTickets.payload").status, "PASS");
+  });
+});

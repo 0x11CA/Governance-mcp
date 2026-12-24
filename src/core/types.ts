@@ -100,6 +100,8 @@ export type Assessment = {
   coverage: Coverage[];
   summary: Record<Status, number> & { mandatoryFailures: number };
   disclaimer: string;
+  /** Present when the results were narrowed to some rules or targets; summary and coverage still cover everything. */
+  filter?: { rules: string[]; target: string | null; shown: number; total: number };
 };
 
 export const DISCLAIMER =
