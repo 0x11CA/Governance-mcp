@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.pdf
+*.log
+.DS_Store
+.governance/
+test-results/
+*.tgz
+
+# Project-building notes for maintainers and AI agents: kept locally, not published
+/AGENTS.md
+/CLAUDE.md
+/ROADMAP.md
+/RULES.md

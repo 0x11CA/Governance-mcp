@@ -1,0 +1,40 @@
+version: 1
+project: Example Payments
+sources:
+  - id: design
+    type: mysql-ddl
+    paths: [db/migrations]
+scope:
+  jurisdictions: [OM]
+  processesCardData: true
+  standards:
+    owasp-asvs: { decision: applicable, reason: "Web application security baseline" }
+    iso27001: { decision: applicable, reason: "ISMS in place" }
+    dama: { decision: applicable, reason: "Data governance programme" }
+tenant:
+  field: customerId
+  rootEntity: Customers
+  exempt: [Countries, AuditLog]
+auditEntity: AuditLog
+defaults:
+  owner: Head of Engineering
+domains:
+  customers:
+    entities: ["Customers", "Users", "Beneficiaries"]
+    owner: Head of Customer Operations
+    purpose: Onboarding and serving business customers
+    legalBasis: contract
+entities:
+  Customers:
+    retention: { days: 1825, dateField: closedAt, filters: [{ field: closedAt, op: is-not-null }], basis: "5 years after closure" }
+    fields:
+      nationalIdEnc: { categories: [GOVERNMENT_ID], protection: encrypted, evidence: "Key management design, section 3" }
+  Users:
+    fields:
+      passwordHash: { categories: [CREDENTIAL], protection: hashed }
+exceptions:
+  - id: EX-1
+    rule: DQ-003
+    target: Payments.fee
+    reason: Legacy column, removal planned for next quarter
+    expires: "2027-03-31"

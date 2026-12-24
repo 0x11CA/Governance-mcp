@@ -1,0 +1,67 @@
+{
+  "name": "governance-mcp",
+  "version": "0.1.0",
+  "description": "Assess a project's data stores against data-governance, privacy and security requirements from metadata only. MCP server (stdio) and CLI. It reports evidence; it does not certify compliance.",
+  "type": "module",
+  "bin": {
+    "governance-mcp": "dist/cli/main.js"
+  },
+  "main": "dist/app/index.js",
+  "files": [
+    "dist/**/*.js",
+    "README.md",
+    "docs/**/*.md",
+    "examples/**",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "tsx --test \"tests/unit/**/*.test.ts\" \"tests/security/**/*.test.ts\" \"tests/mcp/**/*.test.ts\"",
+    "test:integration": "tsx --test --test-concurrency=1 \"tests/integration/**/*.test.ts\"",
+    "dev": "tsx src/cli/main.ts",
+    "docs:rules": "tsx scripts/rules-doc.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "mysql2": "^3.27.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x11CA/Governance-mcp.git"
+  },
+  "homepage": "https://github.com/0x11CA/Governance-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/0x11CA/Governance-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "data-governance",
+    "privacy",
+    "security",
+    "gdpr",
+    "pci-dss",
+    "owasp-asvs",
+    "mysql",
+    "mariadb"
+  ],
+  "author": "Mujahid Al-Sahib"
+}

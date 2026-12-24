@@ -1,0 +1,84 @@
+# governance.yaml — the project's own decisions. This file is UNTRUSTED: anyone who can edit the repository can
+# change it. It can name sources and record decisions, but it can't define database connections or credentials,
+# approve exceptions, decide that a law doesn't apply, or weaken a mandatory check. Those live in the trusted
+# policy (see policy.example.yaml), outside the project.
+version: 1
+project: Example Payments
+
+sources:
+  - id: design                 # migration files or a schema-only dump; parsed, never executed
+    type: mysql-ddl
+    paths: [db/migrations]
+  - id: staging                # live, read-only; only the NAME of a profile from the trusted policy
+    type: mysql-live
+    profile: example-staging
+
+scope:
+  jurisdictions: [OM]          # makes Oman PDPL and its Executive Regulation applicable
+  processesCardData: true      # makes PCI DSS applicable
+  servesEuResidents: false     # GDPR stays undetermined until a trusted approval says otherwise
+  standards:                   # proposals: frameworks can be proposed out of scope, laws can't
+    owasp-asvs: { decision: applicable, reason: "Web application security baseline" }
+    dama: { decision: applicable, reason: "Data governance programme" }
+
+tenant:
+  field: customerId
+  rootEntity: Customers
+  exempt: [Countries]
+
+auditEntity: AuditLog
+
+defaults:
+  owner: Head of Engineering
+
+domains:
+  customers:
+    entities: ["Customers", "Users", "Beneficiaries"]
+    owner: Head of Customer Operations
+    purpose: Onboarding and serving business customers
+    legalBasis: contract
+
+entities:
+  Customers:
+    retention:
+      days: 1825
+      dateField: closedAt
+      filters: [{ field: closedAt, op: is-not-null }]
+      basis: "5 years after the relationship ends"
+    fields:
+      nationalIdEnc: { categories: [GOVERNMENT_ID], protection: encrypted, evidence: "Key management design, section 3" }
+  Users:
+    fields:
+      passwordHash: { categories: [CREDENTIAL], protection: hashed }
+  Countries:
+    classification: PUBLIC
+
+attestations:
+  - rule: SEC-003
+    target: AuditLog
+    statement: "UPDATE and DELETE on AuditLog were refused for the application account in the staging test run"
+    evidence: "Test report TR-42"
+    date: "2026-12-01"
+
+# Requests only: they take effect when approved in the trusted store (`governance-mcp approve-exception EX-1`).
+# Mandatory checks can never be excepted.
+exceptions:
+  - id: EX-1
+    rule: DQ-003
+    target: Payments.fee
+    reason: Legacy column, removal planned for next quarter
+    expires: "2027-03-31"
+
+rules:
+  DQ-004: { severity: low }
+
+customRules:
+  - id: ORG-001
+    title: Restricted tables have a named steward
+    severity: medium
+    select: { minLevel: RESTRICTED }
+    require: { decision: [owner] }
+    remediation: { summary: "Name an owner for every restricted table." }
+
+controls:
+  "pdpl-er:Art. 34-36": { status: partial, owner: "Legal", evidence: "DPO appointment in progress" }

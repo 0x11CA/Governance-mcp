@@ -1,0 +1,41 @@
+# Trusted policy. Keep it OUTSIDE every project, owned by you (or root), not writable by group or others:
+#   ~/.config/governance-mcp/policy.yaml     (or $GOVERNANCE_MCP_HOME/policy.yaml)
+#   /etc/governance-mcp/policy.yaml          (admin; `locked: true` ignores the user policy)
+#   --policy <path>                          (CI, from protected storage)
+version: 1
+locked: false
+
+# Added to the built-in mandatory set (SEC-001, SEC-006, SEC-007, PCI-001, PCI-002). It can't be reduced.
+mandatoryRules: [GOV-005]
+
+profiles:
+  example-staging:
+    engine: mysql
+    host: db-staging.example.internal
+    port: 3306
+    database: app
+    hostAllowlist: ["db-staging.example.internal:3306"]
+    user: gov_reader                       # SELECT and SHOW VIEW only; checked, including roles
+    passwordEnv: GOVERNANCE_STAGING_PASSWORD   # the name of an environment variable, never the password
+    tls:
+      caFile: /etc/ssl/example/db-ca.pem   # certificate validation is always on unless allowInsecure (reported as a failure)
+    allowedProjects: ["/home/alice/src/example-payments"]
+    permissions:
+      liveMetadata: true
+      retentionCounts: false               # counts-only, opt-in, and still needs a person's authorisation
+    requireAuthorization: { connect: true }
+    queryTimeoutMs: 15000
+
+# Approvals can also be recorded interactively with `governance-mcp approve-exception` (stored in approvals.json).
+approvals:
+  scope:
+    - standard: gdpr
+      decision: not-applicable
+      reason: "No processing of personal data of people in the EU"
+      approvedBy: "Data Protection Officer"
+      date: "2026-12-01"
+  fields: []
+  exceptions: []
+
+http:
+  enabled: false   # remote HTTP is not available in this release
